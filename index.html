@@ -1,0 +1,2593 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ecig销售数据管理中心 - 智能合规看板</title>
+  <!-- SheetJS CDN (纯前端/客户端极速生成并下载 Excel) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    /* ==========================================================================
+       Claude Warm Editorial Design System Tokens (Ref: E:\Pi-xY\design-md\claude)
+       ========================================================================== */
+    :root {
+      /* Colors */
+      --color-primary: #cc785c;
+      --color-primary-active: #a9583e;
+      --color-primary-disabled: #e6dfd8;
+      --color-ink: #141413;
+      --color-body: #3d3d3a;
+      --color-body-strong: #252523;
+      --color-muted: #6c6a64;
+      --color-muted-soft: #8e8b82;
+      --color-hairline: #e6dfd8;
+      --color-hairline-soft: #ebe6df;
+      --color-canvas: #faf9f5;
+      --color-surface-soft: #f5f0e8;
+      --color-surface-card: #efe9de;
+      --color-surface-cream-strong: #e8e0d2;
+      --color-surface-dark: #181715;
+      --color-surface-dark-elevated: #252320;
+      --color-surface-dark-soft: #1f1e1b;
+      --color-on-primary: #ffffff;
+      --color-on-dark: #faf9f5;
+      --color-on-dark-soft: #a09d96;
+      --color-accent-teal: #5db8a6;
+      --color-accent-amber: #e8a55a;
+      --color-success: #5db872;
+      --color-warning: #d4a017;
+      --color-error: #c64545;
+
+      /* Typography */
+      --font-display: "Copernicus", "Tiempos Headline", Georgia, "Songti SC", "SimSun", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Inter, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      /* Radii */
+      --rounded-xs: 4px;
+      --rounded-sm: 6px;
+      --rounded-md: 8px;
+      --rounded-lg: 12px;
+      --rounded-xl: 16px;
+      --rounded-pill: 9999px;
+
+      /* Spacing */
+      --spacing-xs: 8px;
+      --spacing-sm: 12px;
+      --spacing-md: 16px;
+      --spacing-lg: 24px;
+      --spacing-xl: 32px;
+    }
+
+    /* Reset & Base */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--color-canvas);
+      color: var(--color-body);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Container */
+    .app-container {
+      max-width: 1480px;
+      width: 95%;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+      flex: 1;
+    }
+
+    /* Header & Wordmark */
+    header.brand-header {
+      margin-bottom: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--color-hairline);
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      color: var(--color-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-titles h1 {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 400;
+      color: var(--color-ink);
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+    }
+
+    .brand-titles p {
+      font-size: 13.5px;
+      color: var(--color-muted);
+      margin-top: 3px;
+    }
+
+    .header-status-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      background: var(--color-surface-card);
+      border: 1px solid var(--color-hairline);
+      border-radius: var(--rounded-pill);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-ink);
+    }
+
+    .status-pill .indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--color-success);
+    }
+
+    .status-pill .indicator.offline {
+      background: var(--color-warning);
+    }
+
+    /* Primary Navigation */
+    .primary-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--color-hairline);
+      padding-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav-tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--color-muted);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 500;
+      padding: 9px 18px;
+      border-radius: var(--rounded-md);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s ease-in-out;
+    }
+
+    .nav-tab-btn:hover {
+      color: var(--color-ink);
+      background-color: var(--color-surface-soft);
+    }
+
+    .nav-tab-btn.active {
+      background-color: var(--color-surface-card);
+      color: var(--color-ink);
+      box-shadow: 0 1px 2px rgba(20, 20, 19, 0.04);
+    }
+
+    /* Views */
+    .view-section {
+      display: none;
+    }
+    .view-section.active {
+      display: block;
+      animation: fadeIn 0.2s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Sub-tabs in Admin View */
+    .sub-nav-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--color-hairline-soft);
+      padding-bottom: 10px;
+      overflow-x: auto;
+    }
+
+    .sub-tab-btn {
+      background: var(--color-surface-soft);
+      border: 1px solid var(--color-hairline-soft);
+      border-radius: var(--rounded-pill);
+      padding: 6px 14px;
+      font-size: 13px;
+      color: var(--color-muted);
+      cursor: pointer;
+      transition: all 0.12s;
+      white-space: nowrap;
+    }
+
+    .sub-tab-btn:hover {
+      color: var(--color-ink);
+      border-color: var(--color-hairline);
+    }
+
+    .sub-tab-btn.active {
+      background: var(--color-surface-cream-strong);
+      color: var(--color-ink);
+      border-color: var(--color-muted-soft);
+      font-weight: 500;
+    }
+
+    .admin-sub-view {
+      display: none;
+    }
+    .admin-sub-view.active {
+      display: block;
+    }
+
+    /* Card System */
+    .card {
+      background: var(--color-canvas);
+      border: 1px solid var(--color-hairline);
+      border-radius: var(--rounded-lg);
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(20, 20, 19, 0.02);
+      margin-bottom: 20px;
+    }
+
+    .card.surface-card {
+      background: var(--color-surface-card);
+    }
+
+    .card.today-highlight {
+      background: linear-gradient(to right, #faf6ee, var(--color-surface-card));
+      border: 1px solid #ebdccb;
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 400;
+      color: var(--color-ink);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .card-desc {
+      font-size: 13.5px;
+      color: var(--color-muted);
+      margin-top: -6px;
+      margin-bottom: 18px;
+    }
+
+    /* Today's Auto Card Layout */
+    .today-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .today-meta h3 {
+      font-family: var(--font-display);
+      font-size: 21px;
+      color: var(--color-ink);
+      font-weight: 400;
+    }
+
+    .today-meta p {
+      font-size: 13.5px;
+      color: var(--color-muted);
+      margin-top: 4px;
+    }
+
+    .today-customer-chip {
+      background: var(--color-canvas);
+      border: 1px solid var(--color-hairline);
+      border-radius: var(--rounded-md);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .today-customer-chip .avatar {
+      width: 36px;
+      height: 36px;
+      background: var(--color-surface-soft);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      color: var(--color-primary);
+    }
+
+    /* Month Switcher Toolbar */
+    .month-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--color-surface-card);
+      border: 1px solid var(--color-hairline);
+      border-radius: var(--rounded-md);
+      padding: 12px 18px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .month-selector {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .month-selector select {
+      font-size: 16px;
+      font-family: var(--font-display);
+      padding: 6px 14px;
+      border: 1px solid var(--color-hairline);
+      border-radius: var(--rounded-sm);
+      background: var(--color-canvas);
+      color: var(--color-ink);
+      cursor: pointer;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 16px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: var(--rounded-md);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease-in-out;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background-color: var(--color-primary);
+      color: var(--color-on-primary);
+      border-color: var(--color-primary);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--color-primary-active);
+      border-color: var(--color-primary-active);
+    }
+
+    .btn-secondary {
+      background-color: var(--color-canvas);
+      color: var(--color-ink);
+      border-color: var(--color-hairline);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--color-surface-soft);
+      border-color: var(--color-muted-soft);
+    }
+
+    .btn-outline-danger {
+      background-color: transparent;
+      color: var(--color-error);
+      border-color: #f0d5d5;
+    }
+
+    .btn-outline-danger:hover {
+      background-color: #fdf2f2;
+      border-color: var(--color-error);
+    }
+
+    .btn-sm {
+      height: 32px;
+      padding: 0 12px;
+      font-size: 13px;
+    }
+
+    /* Stat Cards Row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 760px) {
+      .stats-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-box {
+      background: var(--color-surface-card);
+      border: 1px solid var(--color-hairline);
+      border-radius: var(--rounded-md);
+      padding: 14px 16px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--color-muted);
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: 26px;
+      color: var(--color-ink);
+      line-height: 1.1;
+    }
+
+    /* Table System */
+    .table-wrapper {
+      border: 1px solid var(--color-hairline);
+      border-radius: var(--rounded-md);
+      overflow-x: auto;
+      background: var(--color-canvas);
+      max-height: 600px;
+      overflow-y: auto;
+    }
+
+    .table-wrapper.table-wrapper-full {
+      max-height: none;
+      overflow-y: visible;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+
+    table.data-table thead {
+      position: sticky;
+      top: 0;
+      background: var(--color-surface-soft);
+      z-index: 2;
+    }
+
+    table.data-table th {
+      padding: 11px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--color-body-strong);
+      border-bottom: 1px solid var(--color-hairline);
+      letter-spacing: 0.3px;
+    }
+
+    table.data-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--color-hairline-soft);
+      color: var(--color-body);
+    }
+
+    table.data-table tbody tr:hover {
+      background: var(--color-surface-soft);
+    }
+
+    .mono-cell {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--color-ink);
+    }
+
+    /* Form Layouts */
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .grid-2col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--color-body-strong);
+      margin-bottom: 6px;
+    }
+
+    .form-group label .hint {
+      font-weight: normal;
+      color: var(--color-muted);
+      font-size: 12px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--color-canvas);
+      border: 1px solid var(--color-hairline);
+      border-radius: var(--rounded-md);
+      padding: 8px 12px;
+      font-size: 14px;
+      font-family: var(--font-sans);
+      color: var(--color-ink);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(204, 120, 92, 0.15);
+    }
+
+    .preset-chips {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      background: var(--color-surface-soft);
+      border: 1px solid var(--color-hairline-soft);
+      border-radius: var(--rounded-pill);
+      padding: 3px 10px;
+      font-size: 12px;
+      color: var(--color-muted);
+      cursor: pointer;
+    }
+
+    .chip-btn:hover {
+      background: var(--color-surface-cream-strong);
+      color: var(--color-ink);
+    }
+
+    .segmented-control {
+      display: flex;
+      background: var(--color-surface-soft);
+      border: 1px solid var(--color-hairline-soft);
+      border-radius: var(--rounded-md);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-item {
+      flex: 1;
+      text-align: center;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-muted);
+      border-radius: var(--rounded-sm);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .seg-item.active {
+      background: var(--color-canvas);
+      color: var(--color-ink);
+      box-shadow: 0 1px 2px rgba(20, 20, 19, 0.05);
+    }
+
+    /* Notice & Empty */
+    .notice {
+      padding: 12px 16px;
+      border-radius: var(--rounded-md);
+      font-size: 13.5px;
+      margin-bottom: 16px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid;
+    }
+
+    .notice-info {
+      background-color: var(--color-surface-card);
+      border-color: var(--color-hairline);
+      color: var(--color-body-strong);
+    }
+
+    .notice-success {
+      background-color: #f1f8f3;
+      border-color: #d1ead7;
+      color: #216132;
+    }
+
+    .empty-state {
+      padding: 50px 20px;
+      text-align: center;
+      color: var(--color-muted);
+    }
+
+    .empty-state svg {
+      width: 44px;
+      height: 44px;
+      color: var(--color-muted-soft);
+      margin-bottom: 12px;
+    }
+
+    .empty-state h3 {
+      font-family: var(--font-display);
+      font-size: 18px;
+      color: var(--color-ink);
+      font-weight: 400;
+      margin-bottom: 6px;
+    }
+
+    /* Footer */
+    footer.app-footer {
+      border-top: 1px solid var(--color-hairline);
+      padding: 24px 0;
+      text-align: center;
+      font-size: 13px;
+      color: var(--color-muted);
+      margin-top: auto;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: var(--rounded-pill);
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--color-surface-cream-strong);
+      color: var(--color-ink);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="brand-header">
+      <div class="brand-group">
+        <div class="brand-mark">
+          <!-- Anthropic 8-spoke radial glyph -->
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor">
+            <path d="M12 1.5C12.55 1.5 13 1.95 13 2.5V8.08L16.95 4.13C17.34 3.74 17.97 3.74 18.36 4.13C18.75 4.52 18.75 5.15 18.36 5.54L14.42 9.48H20C20.55 9.48 21 9.93 21 10.48C21 11.03 20.55 11.48 20 11.48H14.42L18.36 15.42C18.75 15.81 18.75 16.44 18.36 16.83C17.97 17.22 17.34 17.22 16.95 16.83L13 12.88V18.5C13 19.05 12.55 19.5 12 19.5C11.45 19.5 11 19.05 11 18.5V12.88L7.05 16.83C6.66 17.22 6.03 17.22 5.64 16.83C5.25 16.44 5.25 15.81 5.64 15.42L9.58 11.48H4C3.45 11.48 3 11.03 3 10.48C3 9.93 3.45 9.48 4 9.48H9.58L5.64 5.54C5.25 5.15 5.25 4.52 5.64 4.13C6.03 3.74 6.66 3.74 7.05 4.13L11 8.08V2.5C11 1.95 11.45 1.5 12 1.5Z"/>
+          </svg>
+        </div>
+        <div class="brand-titles">
+          <h1>Ecig销售数据管理中心</h1>
+          <p>福泉悦刻(人民法院店）</p>
+        </div>
+      </div>
+
+      <div class="header-status-group">
+        <div class="status-pill" id="sync-status-pill">
+          <span class="indicator" id="sync-indicator"></span>
+          <span id="sync-status-text">检测云端连接中...</span>
+        </div>
+        <button id="ecig-nav-btn" class="btn btn-secondary btn-sm" onclick="toggleEcigAdmin()" style="font-weight: 600; letter-spacing: 0.5px;">
+          🛠️ Ecig
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Navigation Bar (专属于管理工坊，首页纯展示默认隐藏) -->
+    <nav class="primary-nav" id="primary-nav-bar" style="display: none;">
+      <div style="font-size: 14px; font-weight: 500; color: var(--color-ink); display: flex; align-items: center; gap: 8px;">
+        <span id="current-view-breadcrumb">🛠️ Ecig 批量管理与工坊</span>
+      </div>
+
+      <div style="font-size: 13px; color: var(--color-muted); display: flex; align-items: center; gap: 12px;">
+        <span>云端客户池: <strong id="header-cust-count" style="color: var(--color-ink);">77</strong> 人</span>
+        <button id="admin-settings-nav-btn" class="btn btn-secondary btn-sm" onclick="showSettingsModal()" style="display: none; height: 28px; padding: 0 10px; font-size: 12px;" title="配置 Cloudflare API 节点地址">
+          ⚙️ 节点设置
+        </button>
+      </div>
+    </nav>
+
+    <!-- ========================================================================
+         VIEW 1: 首页 - 月度销售看板 (纯展示数据与月度账目，禁止任何生成或修改)
+         ======================================================================== -->
+    <main id="home-view" class="view-section active">
+      <!-- Month Switcher Toolbar -->
+      <div class="month-toolbar">
+        <div class="month-selector">
+          <button class="btn btn-secondary btn-sm" onclick="changeMonthOffset(-1)">◀ 上个月</button>
+          <select id="home-month-select" onchange="handleMonthSelectChange()">
+            <!-- Generated by JS: e.g. 2026年09月, 2026年08月... -->
+          </select>
+          <button class="btn btn-secondary btn-sm" onclick="changeMonthOffset(1)">下个月 ▶</button>
+          <button class="btn btn-secondary btn-sm" onclick="goToCurrentMonth()">回到本月</button>
+        </div>
+
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-primary btn-sm" onclick="exportMonthlyExcel()">
+            📥 导出本月 Excel 报表
+          </button>
+        </div>
+      </div>
+
+      <!-- Monthly Records Table (Display Only: No Action / Delete Column) -->
+      <div class="card">
+        <div class="card-title">
+          <span id="table-month-title">销售明细账目</span>
+          <span style="font-size: 13px; font-weight: normal; color: var(--color-muted);">
+            共 <strong id="month-table-count" style="color: var(--color-ink);">0</strong> 条记录
+          </span>
+        </div>
+
+        <div class="table-wrapper table-wrapper-full">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 60px;">序号</th>
+                <th style="width: 140px;">日期</th>
+                <th style="width: 150px;">消费者姓名</th>
+                <th style="width: 250px;">身份证号</th>
+                <th>联系电话</th>
+              </tr>
+            </thead>
+            <tbody id="home-records-tbody">
+              <!-- Injected by JS (Read-only) -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- ========================================================================
+         VIEW 2: 管理后台 - 批量工坊与配置中心
+         ======================================================================== -->
+    <main id="admin-view" class="view-section">
+      <nav class="sub-nav-tabs">
+        <button class="sub-tab-btn active" onclick="switchAdminSubTab('sub-batch-sales')">
+          ⚡ 销售流水生成与管理
+        </button>
+        <button class="sub-tab-btn" onclick="switchAdminSubTab('sub-customer-gen')">
+          ⚙️ 虚拟客户生成工坊 (独立功能)
+        </button>
+        <button class="sub-tab-btn" onclick="switchAdminSubTab('sub-customer-pool')">
+          👥 客户档案池与复购监控
+        </button>
+        <button class="sub-tab-btn" onclick="switchAdminSubTab('sub-data-sync')">
+          💾 数据维护与备份迁移
+        </button>
+      </nav>
+
+      <!-- Sub-view 1: 销售流水生成与管理 (所有出单控制、批量生成与删除均收归此处) -->
+      <div id="sub-batch-sales" class="admin-sub-view active">
+        <!-- 1. 今日出单管理控制卡片 -->
+        <div class="card surface-card" style="margin-bottom: 20px;">
+          <div class="card-title">
+            <span>📅 今日出单管理与控制中心</span>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn btn-primary btn-sm" onclick="triggerTodayRecord(true)">
+                🔄 立即生成/重新换人抽取今日
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick="toggleManualRecordBox()">
+                ➕ 手动补录单条记录
+              </button>
+            </div>
+          </div>
+          <p class="card-desc">
+            云端定时任务每天 09:00 自动执行。若需临时换人或提前出单，可在此手动触发重新抽取；亦可补录指定日期流水。
+          </p>
+          <div id="admin-today-status-text" style="font-size: 13.5px; color: var(--color-body-strong); background: var(--color-canvas); padding: 12px 16px; border-radius: var(--rounded-md); border: 1px solid var(--color-hairline);">
+            正在读取今日出单详情...
+          </div>
+
+          <!-- Manual Record Insertion Box -->
+          <div id="manual-record-box" style="display: none; margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--color-hairline);">
+            <h4 style="font-size: 14px; margin-bottom: 10px; color: var(--color-ink);">手动补录单条记录</h4>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 10px; align-items: flex-end; flex-wrap: wrap;">
+              <div>
+                <label style="font-size: 11.5px; color: var(--color-muted);">出单日期 (YYYY.MM.DD)</label>
+                <input type="text" id="manual-r-date" placeholder="如 2026.09.20">
+              </div>
+              <div>
+                <label style="font-size: 11.5px; color: var(--color-muted);">客户姓名</label>
+                <input type="text" id="manual-r-name" placeholder="姓名">
+              </div>
+              <div>
+                <label style="font-size: 11.5px; color: var(--color-muted);">身份证号</label>
+                <input type="text" id="manual-r-id" placeholder="18位身份证号">
+              </div>
+              <div>
+                <label style="font-size: 11.5px; color: var(--color-muted);">联系电话</label>
+                <input type="text" id="manual-r-phone" placeholder="11位手机号">
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <button class="btn btn-primary btn-sm" style="height: 38px;" onclick="saveManualRecord()">保存补录</button>
+                <button class="btn btn-secondary btn-sm" style="height: 38px;" onclick="toggleManualRecordBox()">取消</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 批量流水生成器 -->
+        <div class="grid-2col">
+          <div class="card">
+            <h2 class="card-title">批量生成设置</h2>
+            <p class="card-desc">为过去或未来任意时间段批量制造连续流水，可一键写入数据库。</p>
+
+            <form id="batch-sales-form" onsubmit="handleBatchSalesGenerate(event)">
+              <div class="form-group">
+                <label>日期区间</label>
+                <div class="form-row">
+                  <div>
+                    <label style="font-size: 11px; color: var(--color-muted);">起始日期</label>
+                    <input type="date" id="batch-start-date" required>
+                  </div>
+                  <div>
+                    <label style="font-size: 11px; color: var(--color-muted);">截止日期</label>
+                    <input type="date" id="batch-end-date" required>
+                  </div>
+                </div>
+                <div class="preset-chips">
+                  <button type="button" class="chip-btn" onclick="setBatchDatePreset('2026-q1')">2026第一季度</button>
+                  <button type="button" class="chip-btn" onclick="setBatchDatePreset('2026-h1')">2026上半年</button>
+                  <button type="button" class="chip-btn" onclick="setBatchDatePreset('2026-h2')">2026下半年</button>
+                  <button type="button" class="chip-btn" onclick="setBatchDatePreset('year-2026')">2026全年</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>生成模式</label>
+                <div class="segmented-control">
+                  <div id="batch-mode-total-btn" class="seg-item active" onclick="setBatchGenMode('total')">目标总条数</div>
+                  <div id="batch-mode-daily-btn" class="seg-item" onclick="setBatchGenMode('daily')">每日单量随机</div>
+                </div>
+              </div>
+
+              <div id="batch-config-total" class="form-group">
+                <label for="batch-total-records">
+                  <span>目标生成总条数</span>
+                  <span class="hint" id="batch-days-hint">区间共 0 天</span>
+                </label>
+                <input type="number" id="batch-total-records" min="1" max="5000" value="150">
+              </div>
+
+              <div id="batch-config-daily" class="form-group" style="display: none;">
+                <label>每日笔数区间 (笔/天)</label>
+                <div class="form-row">
+                  <div>
+                    <input type="number" id="batch-daily-min" min="0" max="10" value="0">
+                  </div>
+                  <div>
+                    <input type="number" id="batch-daily-max" min="1" max="20" value="2">
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="batch-interval-days">
+                  <span>同一客户复购最小间隔 (天)</span>
+                </label>
+                <input type="number" id="batch-interval-days" min="1" max="60" value="7">
+              </div>
+
+              <div class="form-group">
+                <label style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                  <input type="checkbox" id="batch-weekend-boost" style="width: auto;" checked>
+                  <span>周末客流提升 (+20% 权重)</span>
+                </label>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width: 100%;">
+                <span>⚡ 模拟生成流水</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Batch Preview -->
+          <div class="card">
+            <div class="card-title">
+              <span>批量模拟结果预览</span>
+              <div id="batch-actions-group" style="display: none; gap: 8px;">
+                <button class="btn btn-primary btn-sm" onclick="commitBatchToCloud()">
+                  ☁️ 写入云端数据库
+                </button>
+                <button class="btn btn-secondary btn-sm" onclick="exportBatchExcel()">
+                  📥 单独导出 Excel
+                </button>
+              </div>
+            </div>
+
+            <div id="batch-empty-box" class="empty-state">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+              <h3>尚未开始批量模拟</h3>
+              <p>在左侧设定时间段和策略后点击「模拟生成流水」</p>
+            </div>
+
+            <div id="batch-table-container" style="display: none;">
+              <div class="notice notice-info" id="batch-summary-notice">
+                已模拟生成 0 条记录。
+              </div>
+              <div class="table-wrapper" style="max-height: 480px;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 50px;">#</th>
+                      <th>日期</th>
+                      <th>消费者姓名</th>
+                      <th>身份证号</th>
+                      <th>联系电话</th>
+                    </tr>
+                  </thead>
+                  <tbody id="batch-preview-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. 月度流水管理与记录删除 (专属于管理页) -->
+        <div class="card" style="margin-top: 24px;">
+          <div class="card-title">
+            <span>🗂️ 现有流水维护与记录删除 (管理专区)</span>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <select id="admin-manage-month-select" onchange="loadAdminRecords(this.value)" style="width: auto; height: 32px; padding: 2px 10px; font-size: 13px;">
+                <!-- Generated by JS -->
+              </select>
+              <button class="btn btn-outline-danger btn-sm" onclick="clearCurrentMonthRecords()">
+                🗑️ 清空该月全部记录
+              </button>
+            </div>
+          </div>
+          <p class="card-desc">此处为管理员流水维护专区。如发现某条记录有误，可在此单条删除或清空整月。</p>
+
+          <div class="table-wrapper" style="max-height: 400px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 50px;">#</th>
+                  <th style="width: 130px;">日期</th>
+                  <th style="width: 130px;">消费者姓名</th>
+                  <th style="width: 230px;">身份证号</th>
+                  <th>联系电话</th>
+                  <th style="width: 80px; text-align: center;">操作</th>
+                </tr>
+              </thead>
+              <tbody id="admin-records-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-view 2: 虚拟客户生成工坊 -->
+      <div id="sub-customer-gen" class="admin-sub-view">
+        <!-- 1. 顶部控制/说明卡片 (与销售流水一致) -->
+        <div class="card surface-card" style="margin-bottom: 20px;">
+          <div class="card-title">
+            <span>🪪 虚拟客户档案生成中心</span>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn btn-secondary btn-sm" onclick="exportVirtualCustsExcel()">
+                📥 导出名单 Excel
+              </button>
+              <button class="btn btn-primary btn-sm" onclick="saveVirtualCustsToPool()">
+                ☁️ 一键加入云端客户池
+              </button>
+            </div>
+          </div>
+          <p class="card-desc">
+            基于国家 GB11643-1999 校验码标准，自动合成合规的 18 位身份证、黔南地区手机号与真实姓名。可批量补充至客户总池，供日常自动出单轮转。
+          </p>
+          <div style="font-size: 13.5px; color: var(--color-body-strong); background: var(--color-canvas); padding: 12px 16px; border-radius: var(--rounded-md); border: 1px solid var(--color-hairline); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <strong>默认行政归属：</strong>贵州省黔南州福泉市 (<code>522724</code>) · <strong>姓名规则：</strong>严格 2~3 字（杜绝四字） · <strong>校验等级：</strong>GB11643-1999 加权校验
+            </div>
+            <div style="color: var(--color-muted); font-size: 12.5px;">
+              当前客户池底数：<strong id="v-cust-pool-stat" style="color: var(--color-primary);">77</strong> 人
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 中间 2 栏工坊 (.grid-2col) -->
+        <div class="grid-2col">
+          <div class="card">
+            <h2 class="card-title">虚拟客户工坊设置</h2>
+            <p class="card-desc">按需设定生成数量、行政区划、出生年份与本地号段前缀。</p>
+
+            <form id="virtual-cust-form" onsubmit="handleGenerateVirtualCusts(event)">
+              <div class="form-group">
+                <label for="v-gen-count">生成客户数量 (人)</label>
+                <input type="number" id="v-gen-count" min="1" max="1000" value="30">
+              </div>
+
+              <div class="form-group">
+                <label for="v-id-prefix">
+                  <span>身份证前 6 位行政代码</span>
+                </label>
+                <select id="v-id-prefix">
+                  <option value="522724">522724 - 贵州省黔南州福泉市 (默认)</option>
+                  <option value="522702">522702 - 贵州省黔南州福泉市</option>
+                  <option value="522701">522701 - 贵州省黔南州都匀市</option>
+                  <option value="522725">522725 - 贵州省黔南州荔波县</option>
+                  <option value="522726">522726 - 贵州省黔南州独山县</option>
+                  <option value="522727">522727 - 贵州省黔南州平塘县</option>
+                  <option value="522732">522732 - 贵州省黔南州三都水族自治县</option>
+                  <option value="custom">-- 自定义 6 位代码 --</option>
+                </select>
+                <input type="text" id="v-custom-prefix" placeholder="输入 6 位代码" maxlength="6" style="display: none; margin-top: 8px;">
+              </div>
+
+              <div class="form-group">
+                <label>出生年份区间</label>
+                <div class="form-row">
+                  <div>
+                    <input type="number" id="v-year-start" min="1950" max="2015" value="1965">
+                  </div>
+                  <div>
+                    <input type="number" id="v-year-end" min="1950" max="2015" value="2005">
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="v-phone-prefixes">手机号段前缀 (逗号分隔)</label>
+                <input type="text" id="v-phone-prefixes" value="1860854,1868544,1380854,1388544,1398544,1390854,1808544,1800854">
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width: 100%; height: 42px;">
+                <span>⚙️ 开始合成虚拟客户</span>
+              </button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>合成客户预览与入库</span>
+              <div id="v-cust-actions" style="display: none; gap: 8px;">
+                <button class="btn btn-primary btn-sm" onclick="saveVirtualCustsToPool()">
+                  ☁️ 加入客户池
+                </button>
+                <button class="btn btn-secondary btn-sm" onclick="exportVirtualCustsExcel()">
+                  📥 导出名单 Excel
+                </button>
+              </div>
+            </div>
+            <p class="card-desc">合成完成后可在此核验身份证校验位及姓名，确认无误可一键并网。</p>
+
+            <div id="v-cust-empty" class="empty-state">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="8.5" cy="7" r="4"></circle>
+              </svg>
+              <h3>未生成客户名单</h3>
+              <p>在左侧配置规则即可一键生成合规虚拟档案</p>
+            </div>
+
+            <div id="v-cust-table-box" style="display: none;">
+              <div class="table-wrapper" style="max-height: 440px;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 50px;">#</th>
+                      <th style="width: 130px;">姓名</th>
+                      <th style="width: 230px;">身份证号 (GB11643)</th>
+                      <th>手机号</th>
+                    </tr>
+                  </thead>
+                  <tbody id="v-cust-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. 底部说明与指引卡片 (与销售流水一致) -->
+        <div class="card surface-card" style="margin-top: 24px;">
+          <div class="card-title">
+            <span>💡 虚拟客户合规标准与使用指引</span>
+          </div>
+          <p class="card-desc" style="margin-bottom: 0; line-height: 1.7;">
+            • <strong>姓名规范：</strong>字库已深度规范化，严格限制生成 2~3 字中国标准姓名，杜绝任何四字异常字样。<br>
+            • <strong>身份证号真实度：</strong>完全遵循国家 GB11643-1999 标准，采用前 17 位数字及对应加权校验码计算，符合二代身份证检验系统要求。<br>
+            • <strong>手机归属：</strong>默认配置黔南州（福泉/都匀）本地三大运营商常见号段，出单轨迹真实可靠。<br>
+            • <strong>安全去重：</strong>并入客户池时会自动根据身份证号进行防重过滤，保证档案库干净唯一。
+          </p>
+        </div>
+      </div>
+
+      <!-- Sub-view 3: 客户档案池与复购监控 -->
+      <div id="sub-customer-pool" class="admin-sub-view">
+        <!-- 1. 顶部控制/说明卡片 (与销售流水一致) -->
+        <div class="card surface-card" style="margin-bottom: 20px;">
+          <div class="card-title">
+            <span>👥 客户档案池与复购风控中心</span>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn btn-secondary btn-sm" onclick="resetDefaultCustomers()">
+                🔄 恢复内置 77 位客户
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick="exportAllCustomersExcel()">
+                📥 导出客户总库 Excel
+              </button>
+              <button class="btn btn-primary btn-sm" onclick="toggleAddCustomerBox()">
+                ➕ 手动录入单条客户
+              </button>
+            </div>
+          </div>
+          <p class="card-desc">
+            统一维护所有参与日常出单的客户档案，实时监控各客户的累计出单频次与最后购买日，内置 7 天冷却保护期防范高频复购异常。
+          </p>
+          <div style="font-size: 13.5px; color: var(--color-body-strong); background: var(--color-canvas); padding: 12px 16px; border-radius: var(--rounded-md); border: 1px solid var(--color-hairline); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <strong>当前客户总数：</strong><strong id="pool-count-badge" style="color: var(--color-primary);">77</strong> 位有效档案 · <strong>复购风控：</strong>购买后锁定 7 天不再抽取
+            </div>
+            <input type="text" id="pool-search-input" placeholder="🔍 快速检索姓名/身份证/手机号..." style="width: 260px; height: 32px; padding: 4px 10px; font-size: 13px;" oninput="filterCustomerTable()">
+          </div>
+
+          <!-- Add Customer Inline Box -->
+          <div id="add-customer-box" style="display: none; margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--color-hairline);">
+            <h4 style="font-size: 14px; margin-bottom: 10px; color: var(--color-ink);">手动录入新客户档案</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1.6fr 1.2fr auto; gap: 10px; align-items: flex-end; flex-wrap: wrap;">
+              <div>
+                <label style="font-size: 11.5px; color: var(--color-muted);">客户姓名</label>
+                <input type="text" id="new-c-name" placeholder="2~3字姓名">
+              </div>
+              <div>
+                <label style="font-size: 11.5px; color: var(--color-muted);">身份证号</label>
+                <input type="text" id="new-c-id" placeholder="18位身份证号">
+              </div>
+              <div>
+                <label style="font-size: 11.5px; color: var(--color-muted);">联系电话</label>
+                <input type="text" id="new-c-phone" placeholder="11位手机号">
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <button class="btn btn-primary btn-sm" style="height: 38px;" onclick="addSingleCustomer()">保存录入</button>
+                <button class="btn btn-secondary btn-sm" style="height: 38px;" onclick="toggleAddCustomerBox()">取消</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 中间客户明细主表格 (.card) -->
+        <div class="card">
+          <div class="card-title">
+            <span>📋 客户完整档案与购买频率明细表</span>
+            <span style="font-size: 13px; color: var(--color-muted); font-weight: normal;">支持多条件检索与单条清理</span>
+          </div>
+          <div class="table-wrapper" style="max-height: 520px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 50px;">#</th>
+                  <th style="width: 130px;">消费者姓名</th>
+                  <th style="width: 230px;">身份证号</th>
+                  <th>联系电话</th>
+                  <th style="width: 120px;">累计出单次数</th>
+                  <th style="width: 140px;">最近购买日期</th>
+                  <th style="width: 80px; text-align: center;">操作</th>
+                </tr>
+              </thead>
+              <tbody id="pool-records-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3. 底部复购风控机制说明卡片 (与销售流水一致) -->
+        <div class="card surface-card" style="margin-top: 24px;">
+          <div class="card-title">
+            <span>🛡️ 复购风控与智能轮转机制说明</span>
+          </div>
+          <p class="card-desc" style="margin-bottom: 0; line-height: 1.7;">
+            • <strong>动态轮转：</strong>每日自动出单严格按照【最近最久未购买】或【从未购买过】的优先排序抽取，确保流水自然离散。<br>
+            • <strong>冷却保护期：</strong>客户一旦完成一次购买，自动进入 7 天保护期（不可连续出单），有效规避集中刷单嫌疑。<br>
+            • <strong>数据备份建议：</strong>当客户池规模较大时，建议定期在【数据维护】标签页下载一份全量备份文件。
+          </p>
+        </div>
+      </div>
+
+      <!-- Sub-view 4: 数据备份与迁移 -->
+      <div id="sub-data-sync" class="admin-sub-view">
+        <!-- 1. 顶部控制/说明卡片 (与销售流水一致) -->
+        <div class="card surface-card" style="margin-bottom: 20px;">
+          <div class="card-title">
+            <span>💾 数据维护与跨设备迁移中心</span>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn btn-secondary btn-sm" onclick="exportFullBackupJSON()">
+                📤 导出系统全量备份 (.json)
+              </button>
+              <button class="btn btn-primary btn-sm" onclick="document.getElementById('restore-file-input').click()">
+                📥 导入恢复备份文件
+              </button>
+              <input type="file" id="restore-file-input" accept=".json" style="display: none;" onchange="handleRestoreJSON(event)">
+            </div>
+          </div>
+          <p class="card-desc">
+            全量备份销售流水记录与客户档案库，支持一键打包下载或在新电脑上即时还原，换电脑或异地部署绝不丢失任何数据。
+          </p>
+          <div style="font-size: 13.5px; color: var(--color-body-strong); background: var(--color-canvas); padding: 12px 16px; border-radius: var(--rounded-md); border: 1px solid var(--color-hairline); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <strong>数据持久层：</strong>Cloudflare D1 边缘分布式 SQLite 引擎 · <strong>双写防护：</strong>本地浏览器 LocalStorage 离线兜底
+            </div>
+            <div style="color: var(--color-muted); font-size: 12.5px;">
+              建议每次大规模更新后导出备份
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 中间 2 栏工坊 (.grid-2col) -->
+        <div class="grid-2col">
+          <div class="card">
+            <h2 class="card-title">📤 导出系统全量备份</h2>
+            <p class="card-desc">将当前的全部历史月度流水记录与客户档案库打包下载为 JSON 文件。</p>
+            <div style="background: var(--color-surface-soft); padding: 16px; border-radius: var(--rounded-md); margin-bottom: 20px; font-size: 13.5px; color: var(--color-body);">
+              备份包含以下核心内容：<br>
+              • 全年各月份销售流水记录数据<br>
+              • 客户档案库（包含购买频次与最后日期）<br>
+              • 系统运行配置与参数
+            </div>
+            <button class="btn btn-primary" style="width: 100%; height: 42px;" onclick="exportFullBackupJSON()">
+              <span>📥 立即下载备份文件 (.json)</span>
+            </button>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">📥 恢复系统全量备份</h2>
+            <p class="card-desc">在新电脑或浏览器打开本系统，上传此前导出的备份文件即可瞬间恢复。</p>
+            <div style="background: var(--color-surface-soft); padding: 16px; border-radius: var(--rounded-md); margin-bottom: 20px; font-size: 13.5px; color: var(--color-body);">
+              注意事项：<br>
+              • 仅支持本系统生成的合法 <code>.json</code> 备份文件<br>
+              • 导入后将自动同步写入当前云端数据库或本地缓存<br>
+              • 恢复完成会自动刷新看板并加载最新数据
+            </div>
+            <button class="btn btn-secondary" style="width: 100%; height: 42px;" onclick="document.getElementById('restore-file-input').click()">
+              <span>📂 选择并导入备份文件 (.json)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. 底部存储诊断与健康说明 (与销售流水一致) -->
+        <div class="card surface-card" style="margin-top: 24px;">
+          <div class="card-title">
+            <span>⚙️ 存储健康度与云端同步诊断</span>
+          </div>
+          <p class="card-desc" style="margin-bottom: 0; line-height: 1.7;">
+            • <strong>边缘数据库状态：</strong>当前连接至 Cloudflare D1 (<code>ecig_sales_db</code>)，所有读写操作均在毫秒级边缘节点完成。<br>
+            • <strong>全自动化出单：</strong>定时任务（Cron Trigger）每天 UTC 01:00（北京时间 09:00）在云端无服务器环境下自主调度运行，无需本地开机。<br>
+            • <strong>数据安全性：</strong>采用只读展示与管理员鉴权分离机制，日常前端看板仅读取明细与统计，核心生成与清空功能严格收归管理后台。
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div>Ecig销售数据管理中心 · Claude Warm Editorial Design System · Cloudflare Pages & Workers Native</div>
+    </footer>
+  </div>
+
+  <!-- Settings Modal (Node URL configuration) -->
+  <div id="settings-modal" style="display: none; position: fixed; inset: 0; background: rgba(20,20,19,0.4); z-index: 999; align-items: center; justify-content: center;">
+    <div class="card" style="width: 480px; max-width: 90%; margin: auto; background: var(--color-canvas); box-shadow: 0 10px 25px rgba(0,0,0,0.1);">
+      <h3 class="card-title">Cloudflare 节点配置</h3>
+      <p class="card-desc">配置 Cloudflare Worker API 地址。如前后端一体部署在同一域名下，保持空即可。</p>
+      <div class="form-group">
+        <label>API Endpoint (留空表示同源访问)</label>
+        <input type="text" id="cfg-api-url" placeholder="如: https://ecig-sales-generator.yourname.workers.dev">
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px;">
+        <button class="btn btn-secondary btn-sm" onclick="closeSettingsModal()">取消</button>
+        <button class="btn btn-primary btn-sm" onclick="saveSettingsModal()">保存并重连</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       JavaScript Engine: Fullstack Data Layer & Dual-Mode Synchronizer
+       ======================================================================== -->
+  <script>
+    // Built-in fallback customers
+    const BUILTIN_CUSTOMERS = [
+      {"name": "柴华", "id_card": "522724198808230036", "phone": "15885444299"},
+      {"name": "李大军", "id_card": "522724198908150041", "phone": "18908548877"},
+      {"name": "陈冰", "id_card": "522701197808094103", "phone": "18285418728"},
+      {"name": "杨小琴", "id_card": "522724197808230036", "phone": "13908544852"},
+      {"name": "王勇", "id_card": "52272419790910005X", "phone": "18685129048"},
+      {"name": "陈红粉", "id_card": "52272419820110482X", "phone": "18585447112"},
+      {"name": "覃春燕", "id_card": "522724197802040026", "phone": "18084226987"},
+      {"name": "杨军武", "id_card": "522724197407230022", "phone": "18608549968"},
+      {"name": "袁萍卉", "id_card": "522724199608300032", "phone": "18985442231"},
+      {"name": "陈霞", "id_card": "522724199406230222", "phone": "13885454092"},
+      {"name": "方林宗", "id_card": "511023197801156715", "phone": "15885550950"},
+      {"name": "赵林", "id_card": "522724198707037224", "phone": "18785471590"},
+      {"name": "张敏", "id_card": "522724198302070020", "phone": "18084226583"},
+      {"name": "杨琴", "id_card": "522724197806190021", "phone": "13098547027"},
+      {"name": "王红", "id_card": "522724199909100022", "phone": "18085450015"},
+      {"name": "杨艳", "id_card": "522724197802150032", "phone": "18984647317"},
+      {"name": "柴银莲", "id_card": "522724196802262505", "phone": "13595434539"},
+      {"name": "李宁", "id_card": "450921198509012903", "phone": "15885550950"},
+      {"name": "杨文学", "id_card": "52272419581101001X", "phone": "15348629030"},
+      {"name": "王波杰", "id_card": "522724198403319666", "phone": "13808541098"},
+      {"name": "周秀英", "id_card": "52272419920708803X", "phone": "13885449241"},
+      {"name": "王伟刚", "id_card": "522724199902173145", "phone": "18008548829"},
+      {"name": "刘静帅", "id_card": "522724197504113335", "phone": "18085440782"},
+      {"name": "赵芳宇", "id_card": "522724199405070173", "phone": "13885444240"},
+      {"name": "吴波瑶", "id_card": "522724198408103346", "phone": "13985443414"},
+      {"name": "张静", "id_card": "522724197208070923", "phone": "18085440800"},
+      {"name": "周丽梅", "id_card": "522724200108280908", "phone": "18008548054"},
+      {"name": "黄强梅", "id_card": "522724199706206557", "phone": "18008549003"},
+      {"name": "王敏杰", "id_card": "522724196305312042", "phone": "18608542496"},
+      {"name": "吴强鹏", "id_card": "522724197108122585", "phone": "13885442087"},
+      {"name": "黄强峰", "id_card": "522724199705307094", "phone": "18085445628"},
+      {"name": "刘伟峰", "id_card": "522724198010189961", "phone": "13885442240"},
+      {"name": "李芳欣", "id_card": "522724199801069423", "phone": "13908543848"},
+      {"name": "陈波", "id_card": "522724197501310742", "phone": "13808540812"},
+      {"name": "李强", "id_card": "522724200311103255", "phone": "13808549381"},
+      {"name": "黄军", "id_card": "522724200210041918", "phone": "13885443377"},
+      {"name": "周芳", "id_card": "522724200209111544", "phone": "18085442458"},
+      {"name": "周芳欣", "id_card": "522724197612104895", "phone": "13985449565"},
+      {"name": "王军", "id_card": "522724196906293210", "phone": "13885442800"},
+      {"name": "陈静欣", "id_card": "522724199003300402", "phone": "18685446499"},
+      {"name": "王敏杰", "id_card": "522724196111029531", "phone": "13908543365"},
+      {"name": "赵军宇", "id_card": "522724197611079414", "phone": "18685445004"},
+      {"name": "王波帅", "id_card": "522724198711090196", "phone": "18685443195"},
+      {"name": "赵静琪", "id_card": "522724197102236353", "phone": "13885443585"},
+      {"name": "杨静鹏", "id_card": "522724198703177026", "phone": "18685449966"},
+      {"name": "王军", "id_card": "522724197405130667", "phone": "13885445008"},
+      {"name": "黄强", "id_card": "522724196308122865", "phone": "13985441596"},
+      {"name": "刘静琪", "id_card": "522724198212265925", "phone": "13808541631"},
+      {"name": "李敏梅", "id_card": "522724198612188095", "phone": "18685440115"},
+      {"name": "陈伟", "id_card": "522724197810312220", "phone": "18608546562"},
+      {"name": "李丽", "id_card": "522724199510190743", "phone": "18608542477"},
+      {"name": "周强瑶", "id_card": "522724199502162231", "phone": "13885448505"},
+      {"name": "周波欣", "id_card": "522724199007136630", "phone": "18008540568"},
+      {"name": "吴芳峰", "id_card": "522724196701230017", "phone": "18685443899"},
+      {"name": "陈静峰", "id_card": "522724198211123914", "phone": "18685442843"},
+      {"name": "张静", "id_card": "522724196805219053", "phone": "18685449725"},
+      {"name": "周波刚", "id_card": "522724197706181932", "phone": "13985440583"},
+      {"name": "王娜", "id_card": "522724198706137551", "phone": "13908545689"},
+      {"name": "赵波鹏", "id_card": "522724196812311079", "phone": "18608545649"},
+      {"name": "吴秀英", "id_card": "522724198706301008", "phone": "18685442497"},
+      {"name": "吴秀英", "id_card": "52272419970305142X", "phone": "18085446918"},
+      {"name": "黄丽", "id_card": "52272419670826099X", "phone": "18685442545"},
+      {"name": "周军梅", "id_card": "522724197010072268", "phone": "13808543241"},
+      {"name": "杨波刚", "id_card": "522724197405084490", "phone": "18685444567"},
+      {"name": "周芳峰", "id_card": "52272419851115304X", "phone": "18685444909"},
+      {"name": "李伟瑶", "id_card": "522724196108133956", "phone": "18685442376"},
+      {"name": "赵丽", "id_card": "522724198610236482", "phone": "18008547860"},
+      {"name": "杨强", "id_card": "522724197505255772", "phone": "13808540627"},
+      {"name": "吴强刚", "id_card": "522724199009121542", "phone": "18608548486"},
+      {"name": "王素芳", "id_card": "522724200301270027", "phone": "14785899757"},
+      {"name": "杨雪锋", "id_card": "522724199203180210", "phone": "13678549166"},
+      {"name": "周杨", "id_card": "522724198110010023", "phone": "13585447895"},
+      {"name": "张芳", "id_card": "522724198801118224", "phone": "18608547807"},
+      {"name": "李天梦", "id_card": "522724199009070026", "phone": "15985550740"},
+      {"name": "朱维艳", "id_card": "522724198608114428", "phone": "13885444012"},
+      {"name": "李秀", "id_card": "52272419820824002X", "phone": "18185411316"},
+      {"name": "陈敏琪", "id_card": "511028198608181027", "phone": "13885449005"}
+    ];
+
+    function getBeijingYearMonth() {
+      const now = new Date();
+      const beijingTime = new Date(now.getTime() + 8 * 3600 * 1000);
+      const y = beijingTime.getUTCFullYear();
+      const m = String(beijingTime.getUTCMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
+    }
+
+    // State Variables
+    let isCloudMode = false;
+    let apiBaseUrl = localStorage.getItem('ecig_api_url') || '';
+    let currentSelectedMonth = getBeijingYearMonth(); // Automatically current year & month (e.g. 2026-10)
+    let monthlyRecords = [];
+    let allCustomers = [];
+    let lastSimulatedBatch = [];
+    let lastVirtualCustomers = [];
+    let batchGenerationMode = 'total';
+
+    // --------------------------------------------------------------------------
+    // 1. App Initialization & Cloud Connectivity Check
+    // --------------------------------------------------------------------------
+    async function initApp() {
+      initMonthDropdown();
+      initBatchDates();
+
+      // Check cloud connectivity
+      await checkCloudConnection();
+
+      // Load initial data
+      await loadCustomers();
+      await loadMonthlyRecords(currentSelectedMonth);
+      await checkTodayStatus();
+    }
+
+    async function checkCloudConnection() {
+      const indicator = document.getElementById('sync-indicator');
+      const text = document.getElementById('sync-status-text');
+
+      try {
+        const resp = await fetch(`${apiBaseUrl}/api/status`, { method: 'GET' });
+        if (resp.ok) {
+          const data = await resp.json();
+          isCloudMode = true;
+          indicator.className = "indicator";
+          text.textContent = "🟢 Cloudflare D1 云端已同步";
+          return;
+        }
+      } catch (e) {}
+
+      // Offline / LocalStorage Fallback Mode
+      isCloudMode = false;
+      indicator.className = "indicator offline";
+      text.textContent = "💻 本地离线模式 (已持久化)";
+    }
+
+    function initMonthDropdown() {
+      const homeSel = document.getElementById('home-month-select');
+      const adminSel = document.getElementById('admin-manage-month-select');
+      if (homeSel) homeSel.innerHTML = '';
+      if (adminSel) adminSel.innerHTML = '';
+
+      // Generate options sorted descending by year
+      const curY = parseInt(currentSelectedMonth.split('-')[0], 10) || new Date().getFullYear();
+      const years = [curY + 1, curY, curY - 1, 2025];
+      const uniqueYears = [...new Set(years)].sort((a, b) => b - a);
+      const months = [];
+      for (const y of uniqueYears) {
+        for (let m = 12; m >= 1; m--) {
+          const mStr = String(m).padStart(2, '0');
+          months.push(`${y}-${mStr}`);
+        }
+      }
+
+      months.forEach(m => {
+        const [y, mm] = m.split('-');
+        if (homeSel) {
+          const opt = document.createElement('option');
+          opt.value = m;
+          opt.textContent = `${y}年${mm}月`;
+          if (m === currentSelectedMonth) opt.selected = true;
+          homeSel.appendChild(opt);
+        }
+        if (adminSel) {
+          const opt2 = document.createElement('option');
+          opt2.value = m;
+          opt2.textContent = `${y}年${mm}月`;
+          if (m === currentSelectedMonth) opt2.selected = true;
+          adminSel.appendChild(opt2);
+        }
+      });
+    }
+
+    function initBatchDates() {
+      const s = document.getElementById('batch-start-date');
+      const e = document.getElementById('batch-end-date');
+      s.value = '2026-08-01';
+      e.value = '2026-12-31';
+      updateBatchDaysHint();
+
+      s.addEventListener('change', updateBatchDaysHint);
+      e.addEventListener('change', updateBatchDaysHint);
+
+      // Custom prefix toggle in generator
+      const prefixSel = document.getElementById('v-id-prefix');
+      const customInp = document.getElementById('v-custom-prefix');
+      prefixSel.addEventListener('change', () => {
+        customInp.style.display = prefixSel.value === 'custom' ? 'block' : 'none';
+      });
+    }
+
+    function updateBatchDaysHint() {
+      const s = new Date(document.getElementById('batch-start-date').value);
+      const e = new Date(document.getElementById('batch-end-date').value);
+      if (!isNaN(s) && !isNaN(e) && e >= s) {
+        const days = Math.round((e - s) / (1000 * 3600 * 24)) + 1;
+        document.getElementById('batch-days-hint').textContent = `区间共 ${days} 天`;
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // 2. Navigation Switching
+    // --------------------------------------------------------------------------
+    function switchPrimaryView(viewId) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+
+      const target = document.getElementById(viewId);
+      if (target) target.classList.add('active');
+
+      const ecigBtn = document.getElementById('ecig-nav-btn');
+      const breadcrumb = document.getElementById('current-view-breadcrumb');
+      const sBtn = document.getElementById('admin-settings-nav-btn');
+      const primaryNav = document.getElementById('primary-nav-bar');
+
+      if (viewId === 'home-view') {
+        if (ecigBtn) {
+          ecigBtn.innerHTML = '🛠️ Ecig';
+          ecigBtn.className = 'btn btn-secondary btn-sm';
+        }
+        if (primaryNav) primaryNav.style.display = 'none';
+        if (sBtn) sBtn.style.display = 'none';
+      } else {
+        if (ecigBtn) {
+          ecigBtn.innerHTML = '◀ 返回月度看板';
+          ecigBtn.className = 'btn btn-primary btn-sm';
+        }
+        if (breadcrumb) breadcrumb.textContent = '🛠️ Ecig 批量管理与工坊';
+        if (primaryNav) primaryNav.style.display = 'flex';
+        if (sBtn) sBtn.style.display = 'inline-flex';
+        loadAdminRecords(currentSelectedMonth);
+      }
+    }
+
+    function toggleEcigAdmin() {
+      const adminView = document.getElementById('admin-view');
+      if (adminView && adminView.classList.contains('active')) {
+        switchPrimaryView('home-view');
+      } else {
+        switchPrimaryView('admin-view');
+      }
+    }
+
+    function switchAdminSubTab(subId) {
+      document.querySelectorAll('.admin-sub-view').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.sub-tab-btn').forEach(el => el.classList.remove('active'));
+
+      const target = document.getElementById(subId);
+      if (target) target.classList.add('active');
+
+      const btns = document.querySelectorAll('.sub-tab-btn');
+      if (subId === 'sub-batch-sales') btns[0].classList.add('active');
+      else if (subId === 'sub-customer-gen') btns[1].classList.add('active');
+      else if (subId === 'sub-customer-pool') btns[2].classList.add('active');
+      else if (subId === 'sub-data-sync') btns[3].classList.add('active');
+    }
+
+    // --------------------------------------------------------------------------
+    // 3. Month Loading & Table Display (首页纯只读展示 vs 管理页维护管理)
+    // --------------------------------------------------------------------------
+    let adminSelectedMonth = currentSelectedMonth;
+    let adminRecords = [];
+
+    async function loadMonthlyRecords(monthStr) {
+      currentSelectedMonth = monthStr;
+      const [y, m] = monthStr.split('-');
+      document.getElementById('table-month-title').textContent = `${y}年${m}月 销售明细账目`;
+
+      if (isCloudMode) {
+        try {
+          const resp = await fetch(`${apiBaseUrl}/api/records?month=${monthStr}`);
+          if (resp.ok) {
+            const data = await resp.json();
+            monthlyRecords = data.records || [];
+            renderMonthlyTable();
+            loadAdminRecords(monthStr);
+            return;
+          }
+        } catch (e) {
+          console.warn("Cloud load failed, fallback to local:", e);
+        }
+      }
+
+      // Local fallback
+      const allLocal = getLocalRecords();
+      const dotPrefix = `${y}.${m}.`;
+      monthlyRecords = allLocal.filter(r => (r.record_date || r.日期 || '').startsWith(dotPrefix));
+      renderMonthlyTable();
+      loadAdminRecords(monthStr);
+    }
+
+    // 首页只读渲染 (严格无任何删除/修改按钮)
+    function renderMonthlyTable() {
+      const tbody = document.getElementById('home-records-tbody');
+      tbody.innerHTML = '';
+
+      const count = monthlyRecords.length;
+      const countEl = document.getElementById('month-table-count');
+      if (countEl) countEl.textContent = count;
+      const statR = document.getElementById('month-stat-records');
+      if (statR) statR.textContent = count;
+
+      const uniqueDays = new Set(monthlyRecords.map(r => r.record_date || r.日期)).size;
+      const uniqueCusts = new Set(monthlyRecords.map(r => r.id_card || r.身份证号)).size;
+
+      const statD = document.getElementById('month-stat-days');
+      if (statD) statD.textContent = uniqueDays;
+      const statC = document.getElementById('month-stat-custs');
+      if (statC) statC.textContent = uniqueCusts;
+      const statA = document.getElementById('month-stat-avg');
+      if (statA) statA.textContent = (count / (uniqueDays || 1)).toFixed(1);
+
+      if (count === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 48px; color: var(--color-muted);">本月暂无销售出单记录。</td></tr>`;
+        return;
+      }
+
+      monthlyRecords.forEach((r, idx) => {
+        const tr = document.createElement('tr');
+        const date = r.record_date || r.日期;
+        const name = r.customer_name || r.消费者姓名;
+        const idCard = r.id_card || r.身份证号;
+        const phone = r.phone || r.联系电话;
+
+        tr.innerHTML = `
+          <td class="mono-cell" style="color: var(--color-muted);">${idx + 1}</td>
+          <td class="mono-cell">${date}</td>
+          <td><strong>${escapeHtml(name)}</strong></td>
+          <td class="mono-cell">${escapeHtml(idCard)}</td>
+          <td class="mono-cell">${escapeHtml(phone)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // 管理页专属：加载并渲染当前选中月份的流水（支持单条删除）
+    async function loadAdminRecords(monthStr) {
+      adminSelectedMonth = monthStr || currentSelectedMonth;
+      const sel = document.getElementById('admin-manage-month-select');
+      if (sel && sel.value !== adminSelectedMonth) sel.value = adminSelectedMonth;
+
+      if (isCloudMode) {
+        try {
+          const resp = await fetch(`${apiBaseUrl}/api/records?month=${adminSelectedMonth}`);
+          if (resp.ok) {
+            const data = await resp.json();
+            adminRecords = data.records || [];
+            renderAdminRecordsTable();
+            return;
+          }
+        } catch (e) {}
+      }
+
+      const allLocal = getLocalRecords();
+      const dotPrefix = adminSelectedMonth.replace(/-/g, '.') + '.';
+      adminRecords = allLocal.filter(r => (r.record_date || r.日期 || '').startsWith(dotPrefix));
+      renderAdminRecordsTable();
+    }
+
+    function renderAdminRecordsTable() {
+      const tbody = document.getElementById('admin-records-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      if (adminRecords.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 32px; color: var(--color-muted);">该月份暂无流水记录。</td></tr>`;
+        return;
+      }
+
+      adminRecords.forEach((r, idx) => {
+        const tr = document.createElement('tr');
+        const id = r.id || idx;
+        const date = r.record_date || r.日期;
+        const name = r.customer_name || r.消费者姓名;
+        const idCard = r.id_card || r.身份证号;
+        const phone = r.phone || r.联系电话;
+
+        tr.innerHTML = `
+          <td class="mono-cell" style="color: var(--color-muted);">${idx + 1}</td>
+          <td class="mono-cell">${date}</td>
+          <td><strong>${escapeHtml(name)}</strong></td>
+          <td class="mono-cell">${escapeHtml(idCard)}</td>
+          <td class="mono-cell">${escapeHtml(phone)}</td>
+          <td style="text-align: center;">
+            <button class="btn btn-outline-danger btn-sm" style="height: 24px; padding: 0 6px; font-size: 11px;" onclick="deleteSingleRecord('${id}')">删除</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function deleteSingleRecord(id) {
+      if (!confirm("确定要删除这条销售记录吗？")) return;
+
+      if (isCloudMode) {
+        try {
+          await fetch(`${apiBaseUrl}/api/records/${id}`, { method: 'DELETE' });
+        } catch (e) {}
+      } else {
+        const allLocal = getLocalRecords();
+        const updated = allLocal.filter(r => String(r.id) !== String(id));
+        saveLocalRecords(updated);
+      }
+
+      await loadMonthlyRecords(currentSelectedMonth);
+      await loadAdminRecords(adminSelectedMonth);
+      await checkTodayStatus();
+    }
+
+    async function clearCurrentMonthRecords() {
+      if (!confirm(`确定要清空 ${adminSelectedMonth} 的全部出单记录吗？此操作不可逆！`)) return;
+
+      if (isCloudMode) {
+        try {
+          // Send batch with clear target month flag
+          await fetch(`${apiBaseUrl}/api/records/batch`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ records: [], clearTargetMonth: true, targetMonth: adminSelectedMonth })
+          });
+        } catch (e) {}
+      } else {
+        const allLocal = getLocalRecords();
+        const dotPrefix = adminSelectedMonth.replace(/-/g, '.') + '.';
+        const filtered = allLocal.filter(r => !(r.record_date || r.日期 || '').startsWith(dotPrefix));
+        saveLocalRecords(filtered);
+      }
+
+      await loadMonthlyRecords(currentSelectedMonth);
+      await loadAdminRecords(adminSelectedMonth);
+      await checkTodayStatus();
+      alert("已清空该月所有记录！");
+    }
+
+    function toggleManualRecordBox() {
+      const box = document.getElementById('manual-record-box');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+      if (box.style.display === 'block') {
+        const now = new Date();
+        document.getElementById('manual-r-date').value = formatDotDate(now);
+      }
+    }
+
+    async function saveManualRecord() {
+      const date = document.getElementById('manual-r-date').value.trim();
+      const name = document.getElementById('manual-r-name').value.trim();
+      const idCard = document.getElementById('manual-r-id').value.trim().toUpperCase();
+      const phone = document.getElementById('manual-r-phone').value.trim();
+
+      if (!date || !name || idCard.length !== 18 || !phone) {
+        alert("请完整正确填写出单日期 (YYYY.MM.DD)、姓名、18位身份证号与电话！");
+        return;
+      }
+
+      const rec = { record_date: date, customer_name: name, id_card: idCard, phone };
+
+      if (isCloudMode) {
+        try {
+          await fetch(`${apiBaseUrl}/api/records/batch`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ records: [rec] })
+          });
+        } catch (e) {
+          alert("保存至云端失败: " + e.message);
+        }
+      } else {
+        const all = getLocalRecords();
+        all.push({ ...rec, id: Date.now() });
+        all.sort((a, b) => (a.record_date || a.日期).localeCompare(b.record_date || b.日期));
+        saveLocalRecords(all);
+      }
+
+      alert("补录流水成功！");
+      toggleManualRecordBox();
+      await loadMonthlyRecords(currentSelectedMonth);
+      await loadAdminRecords(adminSelectedMonth);
+      await checkTodayStatus();
+    }
+
+    function handleMonthSelectChange() {
+      const val = document.getElementById('home-month-select').value;
+      loadMonthlyRecords(val);
+    }
+
+    function changeMonthOffset(offset) {
+      const [yStr, mStr] = currentSelectedMonth.split('-');
+      let y = parseInt(yStr, 10);
+      let m = parseInt(mStr, 10) + offset;
+      if (m < 1) { m = 12; y--; }
+      else if (m > 12) { m = 1; y++; }
+      const newMonth = `${y}-${String(m).padStart(2, '0')}`;
+
+      const sel = document.getElementById('home-month-select');
+      sel.value = newMonth;
+      loadMonthlyRecords(newMonth);
+    }
+
+    function goToCurrentMonth() {
+      const cur = getBeijingYearMonth();
+      const sel = document.getElementById('home-month-select');
+      if (sel) sel.value = cur;
+      loadMonthlyRecords(cur);
+    }
+
+    function exportMonthlyExcel() {
+      if (monthlyRecords.length === 0) {
+        alert("本月暂无可导出的记录！");
+        return;
+      }
+      const data = monthlyRecords.map(r => ({
+        "日期": r.record_date || r.日期,
+        "消费者姓名": r.customer_name || r.消费者姓名,
+        "身份证号": r.id_card || r.身份证号,
+        "联系电话": r.phone || r.联系电话
+      }));
+      const [y, m] = currentSelectedMonth.split('-');
+      downloadExcel(data, `Ecig销售记录_${y}年${m}月.xlsx`, `${y}年${m}月明细`);
+    }
+
+    // --------------------------------------------------------------------------
+    // 4. Today's Auto Generation & Trigger
+    // --------------------------------------------------------------------------
+    async function checkTodayStatus() {
+      const now = new Date();
+      const beijingNow = new Date(now.getTime() + 8 * 3600 * 1000);
+      const y = beijingNow.getUTCFullYear();
+      const m = String(beijingNow.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(beijingNow.getUTCDate()).padStart(2, '0');
+      const todayDot = `${y}.${m}.${d}`;
+
+      const todayDateEl = document.getElementById('today-date-display');
+      if (todayDateEl) todayDateEl.textContent = `今日出单状态 (${todayDot})`;
+
+      let todayRecord = null;
+      if (isCloudMode) {
+        try {
+          const resp = await fetch(`${apiBaseUrl}/api/status`);
+          if (resp.ok) {
+            const data = await resp.json();
+            todayRecord = data.todayRecord;
+          }
+        } catch (e) {}
+      } else {
+        const local = getLocalRecords();
+        todayRecord = local.find(r => (r.record_date || r.日期) === todayDot);
+      }
+
+      const box = document.getElementById('today-customer-box');
+      if (todayRecord) {
+        if (box) box.style.display = 'flex';
+        const name = todayRecord.customer_name || todayRecord.消费者姓名;
+        const id = todayRecord.id_card || todayRecord.身份证号;
+        const phone = todayRecord.phone || todayRecord.联系电话;
+
+        const custAvatar = document.getElementById('today-cust-avatar');
+        if (custAvatar) custAvatar.textContent = name[0] || '客';
+        const custName = document.getElementById('today-cust-name');
+        if (custName) custName.textContent = name;
+        const custId = document.getElementById('today-cust-id');
+        if (custId) custId.textContent = id;
+        const custPhone = document.getElementById('today-cust-phone');
+        if (custPhone) custPhone.textContent = phone;
+        const statusDesc = document.getElementById('today-status-desc');
+        if (statusDesc) statusDesc.textContent = `今日已由云端自动出单，入库客户：${name}。全自动持续记录中。`;
+
+        const adminStatus = document.getElementById('admin-today-status-text');
+        if (adminStatus) {
+          adminStatus.innerHTML = `✅ <strong>今日 (${todayDot}) 已成功出单：</strong> 客户：<strong>${escapeHtml(name)}</strong> · 身份证：<code>${escapeHtml(id)}</code> · 电话：<code>${escapeHtml(phone)}</code>。如需调换客户，可点击上方「重新换人抽取」按钮。`;
+        }
+      } else {
+        if (box) box.style.display = 'none';
+        const statusDesc = document.getElementById('today-status-desc');
+        if (statusDesc) statusDesc.textContent = "今日出单将在每日 09:00 由 Cloudflare 定时任务全自动执行。";
+
+        const adminStatus = document.getElementById('admin-today-status-text');
+        if (adminStatus) {
+          adminStatus.innerHTML = `⏳ <strong>今日 (${todayDot}) 尚未生成出单记录。</strong> 云端 Cron 将在 09:00 自动执行；您亦可点击上方按钮立即提前手动出单。`;
+        }
+      }
+    }
+
+    async function triggerTodayRecord(force = false) {
+      if (isCloudMode) {
+        try {
+          const resp = await fetch(`${apiBaseUrl}/api/trigger-today`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ force })
+          });
+          const res = await resp.json();
+          alert(res.message || "操作完成！");
+        } catch (e) {
+          alert("触发云端失败: " + e.message);
+        }
+      } else {
+        // Local mode fallback logic
+        const now = new Date();
+        const beijingNow = new Date(now.getTime() + 8 * 3600 * 1000);
+        const y = beijingNow.getUTCFullYear();
+        const m = String(beijingNow.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(beijingNow.getUTCDate()).padStart(2, '0');
+        const todayDot = `${y}.${m}.${d}`;
+
+        const customers = allCustomers.length > 0 ? allCustomers : BUILTIN_CUSTOMERS;
+        const chosen = customers[Math.floor(Math.random() * customers.length)];
+
+        const allLocal = getLocalRecords();
+        const filtered = allLocal.filter(r => (r.record_date || r.日期) !== todayDot);
+        filtered.push({
+          id: Date.now(),
+          record_date: todayDot,
+          customer_name: chosen.name || chosen.姓名,
+          id_card: chosen.id_card || chosen.身份证号,
+          phone: chosen.phone || chosen.联系电话
+        });
+        saveLocalRecords(filtered);
+        alert(`已成功在本地生成今日出单客户：${chosen.name || chosen.姓名}`);
+      }
+
+      await checkTodayStatus();
+      await loadMonthlyRecords(currentSelectedMonth);
+    }
+
+    // --------------------------------------------------------------------------
+    // 5. Customer Pool Management
+    // --------------------------------------------------------------------------
+    async function loadCustomers() {
+      if (isCloudMode) {
+        try {
+          const resp = await fetch(`${apiBaseUrl}/api/customers`);
+          if (resp.ok) {
+            const data = await resp.json();
+            allCustomers = data.customers || [];
+            updateCustomerStats();
+            renderCustomerTable();
+            return;
+          }
+        } catch (e) {}
+      }
+
+      // Local fallback
+      const saved = localStorage.getItem('ecig_customers_local');
+      if (saved) {
+        try { allCustomers = JSON.parse(saved); } catch (e) { allCustomers = [...BUILTIN_CUSTOMERS]; }
+      } else {
+        allCustomers = [...BUILTIN_CUSTOMERS];
+      }
+      updateCustomerStats();
+      renderCustomerTable();
+    }
+
+    function updateCustomerStats() {
+      const cnt = allCustomers.length;
+      const hCount = document.getElementById('header-cust-count');
+      if (hCount) hCount.textContent = cnt;
+      const vStat = document.getElementById('v-cust-pool-stat');
+      if (vStat) vStat.textContent = cnt;
+      const pBadge = document.getElementById('pool-count-badge');
+      if (pBadge) pBadge.textContent = cnt;
+    }
+
+    function renderCustomerTable(filterText = '') {
+      const tbody = document.getElementById('pool-records-tbody');
+      tbody.innerHTML = '';
+
+      const kw = filterText.trim().toLowerCase();
+      const list = allCustomers.filter(c => {
+        if (!kw) return true;
+        const name = (c.name || c.姓名 || '').toLowerCase();
+        const idCard = (c.id_card || c.身份证号 || '').toLowerCase();
+        const phone = (c.phone || c.联系电话 || '');
+        return name.includes(kw) || idCard.includes(kw) || phone.includes(kw);
+      });
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 32px; color: var(--color-muted);">无匹配客户记录</td></tr>`;
+        return;
+      }
+
+      list.forEach((c, idx) => {
+        const tr = document.createElement('tr');
+        const id = c.id || idx;
+        const name = c.name || c.姓名;
+        const idCard = c.id_card || c.身份证号;
+        const phone = c.phone || c.联系电话;
+        const buyCount = c.buy_count !== undefined ? c.buy_count : '-';
+        const lastBuy = c.last_purchase || '-';
+
+        tr.innerHTML = `
+          <td class="mono-cell" style="color: var(--color-muted);">${idx + 1}</td>
+          <td><strong>${escapeHtml(name)}</strong></td>
+          <td class="mono-cell">${escapeHtml(idCard)}</td>
+          <td class="mono-cell">${escapeHtml(phone)}</td>
+          <td class="mono-cell">${buyCount} 笔</td>
+          <td class="mono-cell" style="font-size: 12px; color: var(--color-muted);">${lastBuy}</td>
+          <td style="text-align: center;">
+            <button class="btn btn-outline-danger btn-sm" style="height: 24px; padding: 0 6px; font-size: 11px;" onclick="deleteCustomerItem('${id}')">删除</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function filterCustomerTable() {
+      const txt = document.getElementById('pool-search-input').value;
+      renderCustomerTable(txt);
+    }
+
+    function toggleAddCustomerBox() {
+      const box = document.getElementById('add-customer-box');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    async function addSingleCustomer() {
+      const name = document.getElementById('new-c-name').value.trim();
+      const idCard = document.getElementById('new-c-id').value.trim().toUpperCase();
+      const phone = document.getElementById('new-c-phone').value.trim();
+
+      if (!name || idCard.length !== 18 || !phone) {
+        alert("请完整正确填写姓名、18位身份证号和电话！");
+        return;
+      }
+
+      const item = { name, id_card: idCard, phone };
+
+      if (isCloudMode) {
+        try {
+          await fetch(`${apiBaseUrl}/api/customers`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(item)
+          });
+        } catch (e) {
+          alert("保存至云端失败: " + e.message);
+        }
+      } else {
+        allCustomers.unshift(item);
+        localStorage.setItem('ecig_customers_local', JSON.stringify(allCustomers));
+      }
+
+      document.getElementById('new-c-name').value = '';
+      document.getElementById('new-c-id').value = '';
+      document.getElementById('new-c-phone').value = '';
+      toggleAddCustomerBox();
+      await loadCustomers();
+    }
+
+    async function deleteCustomerItem(id) {
+      if (!confirm("确定要删除该客户吗？")) return;
+
+      if (isCloudMode) {
+        try {
+          await fetch(`${apiBaseUrl}/api/customers/${id}`, { method: 'DELETE' });
+        } catch (e) {}
+      } else {
+        allCustomers = allCustomers.filter(c => String(c.id) !== String(id));
+        localStorage.setItem('ecig_customers_local', JSON.stringify(allCustomers));
+      }
+      await loadCustomers();
+    }
+
+    async function resetDefaultCustomers() {
+      if (!confirm("确定要将客户库恢复为预置的 77 位标准客户吗？")) return;
+
+      if (isCloudMode) {
+        try {
+          await fetch(`${apiBaseUrl}/api/customers/reset`, { method: 'POST' });
+        } catch (e) {
+          alert("重置云端失败: " + e.message);
+        }
+      } else {
+        allCustomers = [...BUILTIN_CUSTOMERS];
+        localStorage.setItem('ecig_customers_local', JSON.stringify(allCustomers));
+      }
+
+      alert("已重置客户库！");
+      await loadCustomers();
+    }
+
+    function exportAllCustomersExcel() {
+      if (allCustomers.length === 0) return;
+      const data = allCustomers.map(c => ({
+        "姓名": c.name || c.姓名,
+        "身份证号": c.id_card || c.身份证号,
+        "联系电话": c.phone || c.联系电话,
+        "累计出单次数": c.buy_count || 0,
+        "最近购买日期": c.last_purchase || '无'
+      }));
+      downloadExcel(data, `客户档案总库_${allCustomers.length}人.xlsx`, "客户名单");
+    }
+
+    // --------------------------------------------------------------------------
+    // 6. Batch Sales Simulator
+    // --------------------------------------------------------------------------
+    function setBatchGenMode(mode) {
+      batchGenerationMode = mode;
+      document.getElementById('batch-mode-total-btn').className = mode === 'total' ? 'seg-item active' : 'seg-item';
+      document.getElementById('batch-mode-daily-btn').className = mode === 'daily' ? 'seg-item active' : 'seg-item';
+      document.getElementById('batch-config-total').style.display = mode === 'total' ? 'block' : 'none';
+      document.getElementById('batch-config-daily').style.display = mode === 'daily' ? 'block' : 'none';
+    }
+
+    function setBatchDatePreset(preset) {
+      const s = document.getElementById('batch-start-date');
+      const e = document.getElementById('batch-end-date');
+      if (preset === '2026-q1') { s.value = '2026-01-01'; e.value = '2026-03-31'; }
+      else if (preset === '2026-h1') { s.value = '2026-01-01'; e.value = '2026-06-30'; }
+      else if (preset === '2026-h2') { s.value = '2026-07-01'; e.value = '2026-12-31'; }
+      else if (preset === 'year-2026') { s.value = '2026-01-01'; e.value = '2026-12-31'; }
+      updateBatchDaysHint();
+    }
+
+    function handleBatchSalesGenerate(e) {
+      e.preventDefault();
+      const sDate = new Date(document.getElementById('batch-start-date').value + "T00:00:00");
+      const eDate = new Date(document.getElementById('batch-end-date').value + "T00:00:00");
+
+      if (eDate < sDate) {
+        alert("截止日期不能小于起始日期！");
+        return;
+      }
+
+      const pool = allCustomers.length > 0 ? allCustomers : BUILTIN_CUSTOMERS;
+      const minInterval = parseInt(document.getElementById('batch-interval-days').value, 10) || 7;
+      const weekendBoost = document.getElementById('batch-weekend-boost').checked;
+
+      const lastPurchaseMap = {};
+      pool.forEach(c => {
+        const d = new Date(sDate);
+        d.setDate(d.getDate() - 30);
+        lastPurchaseMap[c.id_card || c.身份证号] = d;
+      });
+
+      const totalSpanDays = Math.round((eDate - sDate) / (1000 * 3600 * 24)) + 1;
+      const records = [];
+
+      if (batchGenerationMode === 'total') {
+        const targetTotal = parseInt(document.getElementById('batch-total-records').value, 10) || 100;
+        const dayQuotas = new Array(totalSpanDays).fill(0);
+        const weights = [];
+        for (let i = 0; i < totalSpanDays; i++) {
+          const cur = new Date(sDate);
+          cur.setDate(cur.getDate() + i);
+          weights.push((cur.getDay() === 0 || cur.getDay() === 6) && weekendBoost ? 1.3 : 1.0);
+        }
+        const totalW = weights.reduce((a, b) => a + b, 0);
+        let dist = 0;
+        for (let i = 0; i < totalSpanDays; i++) {
+          const cnt = Math.floor((weights[i] / totalW) * targetTotal);
+          dayQuotas[i] = cnt;
+          dist += cnt;
+        }
+        while (dist < targetTotal) {
+          dayQuotas[Math.floor(Math.random() * totalSpanDays)]++;
+          dist++;
+        }
+
+        for (let i = 0; i < totalSpanDays; i++) {
+          const cur = new Date(sDate);
+          cur.setDate(cur.getDate() + i);
+          const q = dayQuotas[i];
+          for (let k = 0; k < q; k++) {
+            const eligible = pool.filter(c => {
+              const last = lastPurchaseMap[c.id_card || c.身份证号];
+              return (cur - last) / (1000 * 3600 * 24) >= minInterval;
+            });
+            if (eligible.length > 0) {
+              const chosen = eligible[Math.floor(Math.random() * eligible.length)];
+              records.push({
+                "record_date": formatDotDate(cur),
+                "customer_name": chosen.name || chosen.姓名,
+                "id_card": chosen.id_card || chosen.身份证号,
+                "phone": chosen.phone || chosen.联系电话
+              });
+              lastPurchaseMap[chosen.id_card || chosen.身份证号] = cur;
+            }
+          }
+        }
+      } else {
+        const minDaily = parseInt(document.getElementById('batch-daily-min').value, 10) || 0;
+        const maxDaily = parseInt(document.getElementById('batch-daily-max').value, 10) || 2;
+
+        for (let i = 0; i < totalSpanDays; i++) {
+          const cur = new Date(sDate);
+          cur.setDate(cur.getDate() + i);
+          let count = Math.floor(Math.random() * (maxDaily - minDaily + 1)) + minDaily;
+          if ((cur.getDay() === 0 || cur.getDay() === 6) && weekendBoost && Math.random() < 0.3) count++;
+
+          for (let k = 0; k < count; k++) {
+            const eligible = pool.filter(c => {
+              const last = lastPurchaseMap[c.id_card || c.身份证号];
+              return (cur - last) / (1000 * 3600 * 24) >= minInterval;
+            });
+            if (eligible.length > 0) {
+              const chosen = eligible[Math.floor(Math.random() * eligible.length)];
+              records.push({
+                "record_date": formatDotDate(cur),
+                "customer_name": chosen.name || chosen.姓名,
+                "id_card": chosen.id_card || chosen.身份证号,
+                "phone": chosen.phone || chosen.联系电话
+              });
+              lastPurchaseMap[chosen.id_card || chosen.身份证号] = cur;
+            }
+          }
+        }
+      }
+
+      records.sort((a, b) => a.record_date.localeCompare(b.record_date));
+      lastSimulatedBatch = records;
+      renderBatchPreview();
+    }
+
+    function renderBatchPreview() {
+      const empty = document.getElementById('batch-empty-box');
+      const tableBox = document.getElementById('batch-table-container');
+      const actions = document.getElementById('batch-actions-group');
+      const tbody = document.getElementById('batch-preview-tbody');
+
+      if (lastSimulatedBatch.length === 0) {
+        empty.style.display = 'block';
+        tableBox.style.display = 'none';
+        actions.style.display = 'none';
+        return;
+      }
+
+      empty.style.display = 'none';
+      tableBox.style.display = 'block';
+      actions.style.display = 'flex';
+
+      document.getElementById('batch-summary-notice').textContent = 
+        `✅ 模拟完成！共产生 ${lastSimulatedBatch.length} 条记录，日期自 ${lastSimulatedBatch[0].record_date} 至 ${lastSimulatedBatch[lastSimulatedBatch.length - 1].record_date}。`;
+
+      tbody.innerHTML = '';
+      lastSimulatedBatch.slice(0, 100).forEach((r, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="mono-cell" style="color: var(--color-muted);">${idx + 1}</td>
+          <td class="mono-cell">${r.record_date}</td>
+          <td><strong>${escapeHtml(r.customer_name)}</strong></td>
+          <td class="mono-cell">${escapeHtml(r.id_card)}</td>
+          <td class="mono-cell">${escapeHtml(r.phone)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function commitBatchToCloud() {
+      if (lastSimulatedBatch.length === 0) return;
+      if (!confirm(`确定要将模拟的 ${lastSimulatedBatch.length} 条记录批量存入数据库吗？`)) return;
+
+      if (isCloudMode) {
+        try {
+          const resp = await fetch(`${apiBaseUrl}/api/records/batch`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ records: lastSimulatedBatch })
+          });
+          const res = await resp.json();
+          alert(`成功写入云端 ${res.count} 条记录！`);
+        } catch (e) {
+          alert("写入云端失败: " + e.message);
+        }
+      } else {
+        const local = getLocalRecords();
+        const merged = [...local, ...lastSimulatedBatch];
+        saveLocalRecords(merged);
+        alert(`已成功追加 ${lastSimulatedBatch.length} 条记录至本地数据库！`);
+      }
+
+      await loadMonthlyRecords(currentSelectedMonth);
+      await checkTodayStatus();
+    }
+
+    function exportBatchExcel() {
+      if (lastSimulatedBatch.length === 0) return;
+      const data = lastSimulatedBatch.map(r => ({
+        "日期": r.record_date,
+        "消费者姓名": r.customer_name,
+        "身份证号": r.id_card,
+        "联系电话": r.phone
+      }));
+      downloadExcel(data, `批量销售数据_${lastSimulatedBatch.length}条.xlsx`, "流水记录");
+    }
+
+    // --------------------------------------------------------------------------
+    // 7. Virtual Customer Workshop (GB11643 Checksum & Synthesis)
+    // --------------------------------------------------------------------------
+    const SURNAMES = ['王', '李', '张', '刘', '陈', '杨', '黄', '赵', '吴', '周', '徐', '孙', '马', '朱', '胡', '郭', '何', '高', '林', '罗', '郑', '梁', '谢', '宋', '唐'];
+    const GIVEN_CHARS = ['伟', '芳', '秀', '英', '敏', '静', '丽', '强', '军', '波', '娜', '鹏', '宇', '杰', '帅', '欣', '瑶', '琪', '峰', '刚', '梅', '艳', '明', '霞'];
+
+    function handleGenerateVirtualCusts(e) {
+      e.preventDefault();
+      const count = parseInt(document.getElementById('v-gen-count').value, 10) || 30;
+      let prefix = document.getElementById('v-id-prefix').value;
+      if (prefix === 'custom') {
+        prefix = document.getElementById('v-custom-prefix').value.trim();
+        if (!/^\d{6}$/.test(prefix)) { alert("请输入 6 位行政区划代码！"); return; }
+      }
+
+      const yStart = parseInt(document.getElementById('v-year-start').value, 10) || 1965;
+      const yEnd = parseInt(document.getElementById('v-year-end').value, 10) || 2005;
+      const pfxArr = document.getElementById('v-phone-prefixes').value.split(',').map(s => s.trim()).filter(s => s);
+
+      const list = [];
+      const weights = [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2];
+      const checkCodes = ['1', '0', 'X', '9', '8', '7', '6', '5', '4', '3', '2'];
+
+      for (let i = 0; i < count; i++) {
+        // Name (strictly 2 or 3 characters, never 4)
+        const sName = SURNAMES[Math.floor(Math.random() * SURNAMES.length)];
+        const gName = GIVEN_CHARS[Math.floor(Math.random() * GIVEN_CHARS.length)] + (Math.random() < 0.7 ? GIVEN_CHARS[Math.floor(Math.random() * GIVEN_CHARS.length)] : '');
+        const fullName = (sName + gName).slice(0, 3);
+
+        // ID
+        const y = Math.floor(Math.random() * (yEnd - yStart + 1)) + yStart;
+        const m = String(Math.floor(Math.random() * 12) + 1).padStart(2, '0');
+        const maxD = new Date(y, parseInt(m, 10), 0).getDate();
+        const d = String(Math.floor(Math.random() * maxD) + 1).padStart(2, '0');
+        const seq = String(Math.floor(Math.random() * 999) + 1).padStart(3, '0');
+        const first17 = `${prefix}${y}${m}${d}${seq}`;
+
+        let sum = 0;
+        for (let k = 0; k < 17; k++) sum += parseInt(first17[k], 10) * weights[k];
+        const check = checkCodes[sum % 11];
+        const idCard = `${first17}${check}`;
+
+        // Phone
+        const pfx = pfxArr[Math.floor(Math.random() * pfxArr.length)];
+        let phoneSuffix = '';
+        for (let k = 0; k < 11 - pfx.length; k++) phoneSuffix += Math.floor(Math.random() * 10);
+
+        list.push({ name: fullName, id_card: idCard, phone: pfx + phoneSuffix });
+      }
+
+      lastVirtualCustomers = list;
+      renderVirtualCustsPreview();
+    }
+
+    function renderVirtualCustsPreview() {
+      const empty = document.getElementById('v-cust-empty');
+      const tableBox = document.getElementById('v-cust-table-box');
+      const actions = document.getElementById('v-cust-actions');
+      const tbody = document.getElementById('v-cust-tbody');
+
+      if (lastVirtualCustomers.length === 0) {
+        empty.style.display = 'block';
+        tableBox.style.display = 'none';
+        actions.style.display = 'none';
+        return;
+      }
+
+      empty.style.display = 'none';
+      tableBox.style.display = 'block';
+      actions.style.display = 'flex';
+
+      tbody.innerHTML = '';
+      lastVirtualCustomers.forEach((c, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="mono-cell" style="color: var(--color-muted);">${idx + 1}</td>
+          <td><strong>${escapeHtml(c.name)}</strong></td>
+          <td class="mono-cell">${escapeHtml(c.id_card)}</td>
+          <td class="mono-cell">${escapeHtml(c.phone)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function saveVirtualCustsToPool() {
+      if (lastVirtualCustomers.length === 0) return;
+
+      if (isCloudMode) {
+        try {
+          await fetch(`${apiBaseUrl}/api/customers`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(lastVirtualCustomers)
+          });
+          alert(`已成功将 ${lastVirtualCustomers.length} 位虚拟客户保存至云端客户池！`);
+        } catch (e) {
+          alert("保存至云端失败: " + e.message);
+        }
+      } else {
+        allCustomers = [...allCustomers, ...lastVirtualCustomers];
+        localStorage.setItem('ecig_customers_local', JSON.stringify(allCustomers));
+        alert(`已追加 ${lastVirtualCustomers.length} 位客户至本地！`);
+      }
+
+      await loadCustomers();
+    }
+
+    function exportVirtualCustsExcel() {
+      if (lastVirtualCustomers.length === 0) return;
+      const data = lastVirtualCustomers.map(c => ({
+        "姓名": c.name,
+        "身份证号": c.id_card,
+        "联系电话": c.phone
+      }));
+      downloadExcel(data, `虚拟客户名单_${lastVirtualCustomers.length}人.xlsx`, "虚拟客户");
+    }
+
+    // --------------------------------------------------------------------------
+    // 8. Full Backup & Restore (JSON)
+    // --------------------------------------------------------------------------
+    async function exportFullBackupJSON() {
+      let records = [];
+      let customers = allCustomers;
+
+      if (isCloudMode) {
+        try {
+          const rResp = await fetch(`${apiBaseUrl}/api/records`);
+          if (rResp.ok) records = (await rResp.json()).records;
+        } catch (e) {}
+      } else {
+        records = getLocalRecords();
+      }
+
+      const backupObj = {
+        version: "2.0",
+        exportDate: new Date().toISOString(),
+        customers,
+        sales_records: records
+      };
+
+      const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Ecig销售数据库备份_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function handleRestoreJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async function(evt) {
+        try {
+          const data = JSON.parse(evt.target.result);
+          if (data.customers && Array.isArray(data.customers)) {
+            if (isCloudMode) {
+              await fetch(`${apiBaseUrl}/api/customers`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data.customers)
+              });
+            } else {
+              localStorage.setItem('ecig_customers_local', JSON.stringify(data.customers));
+            }
+          }
+          if (data.sales_records && Array.isArray(data.sales_records)) {
+            if (isCloudMode) {
+              await fetch(`${apiBaseUrl}/api/records/batch`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ records: data.sales_records })
+              });
+            } else {
+              localStorage.setItem('ecig_records_local', JSON.stringify(data.sales_records));
+            }
+          }
+
+          alert("备份数据恢复成功！");
+          await loadCustomers();
+          await loadMonthlyRecords(currentSelectedMonth);
+          await checkTodayStatus();
+        } catch (err) {
+          alert("恢复失败，请检查文件格式: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // --------------------------------------------------------------------------
+    // 9. Node Settings Modal
+    // --------------------------------------------------------------------------
+    function showSettingsModal() {
+      document.getElementById('cfg-api-url').value = apiBaseUrl;
+      document.getElementById('settings-modal').style.display = 'flex';
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').style.display = 'none';
+    }
+
+    async function saveSettingsModal() {
+      apiBaseUrl = document.getElementById('cfg-api-url').value.trim();
+      if (apiBaseUrl.endsWith('/')) apiBaseUrl = apiBaseUrl.slice(0, -1);
+      localStorage.setItem('ecig_api_url', apiBaseUrl);
+      closeSettingsModal();
+      await checkCloudConnection();
+      await loadCustomers();
+      await loadMonthlyRecords(currentSelectedMonth);
+      await checkTodayStatus();
+    }
+
+    // --------------------------------------------------------------------------
+    // 10. Local Storage Helpers & SheetJS Exporter
+    // --------------------------------------------------------------------------
+    function getLocalRecords() {
+      try {
+        return JSON.parse(localStorage.getItem('ecig_records_local')) || [];
+      } catch (e) { return []; }
+    }
+
+    function saveLocalRecords(records) {
+      localStorage.setItem('ecig_records_local', JSON.stringify(records));
+    }
+
+    function formatDotDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}.${m}.${day}`;
+    }
+
+    function downloadExcel(dataArray, filename, sheetName = "Sheet1") {
+      if (typeof XLSX === 'undefined') {
+        alert("Excel 导出组件加载中，请稍后重试！");
+        return;
+      }
+      const worksheet = XLSX.utils.json_to_sheet(dataArray);
+      const colWidths = [];
+      const keys = Object.keys(dataArray[0] || {});
+      keys.forEach(k => {
+        let maxLen = k.length * 2;
+        dataArray.slice(0, 100).forEach(row => {
+          const val = String(row[k] || '');
+          maxLen = Math.max(maxLen, val.length + 2);
+        });
+        colWidths.push({ wch: Math.max(maxLen, 12) });
+      });
+      worksheet['!cols'] = colWidths;
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
+      XLSX.writeFile(workbook, filename);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
